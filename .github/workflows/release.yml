@@ -9,11 +9,16 @@ on:
 permissions:
   contents: write
 
+env:
+  # The repository uses SHA-256 object ids: the empty repo that actions/checkout
+  # creates with git init must use the same format, or the fetch fails.
+  GIT_DEFAULT_HASH: sha256
+
 jobs:
   release:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Tag must match the version in build.gradle.kts
         shell: bash

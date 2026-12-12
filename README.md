@@ -65,6 +65,13 @@ Dropper не трогает.
    из «x64 Native Tools Command Prompt for VS 2022».
    Результат: `build\native\nativeCompile\dropper.exe`, один файл без JRE.
 
+   Если проект лежит не на том диске, где системная папка TEMP (например, на `D:`),
+   сборка упадёт с `'other' has different root`. Плагин native-image кладёт файл аргументов
+   в TEMP и не может связать пути на разных дисках. Перед сборкой перенесите TEMP на диск проекта:
+   ```powershell
+   $env:TEMP = "D:\tmp"; $env:TMP = "D:\tmp"
+   ```
+
 Конфигурация для native-image уже в проекте, в двух форматах:
 `reachability-metadata.json` для GraalVM 24+ и `resource-config.json` для GraalVM 21–23
 (папка `src/main/resources/META-INF/native-image/dropper/dropper/`, веб-ресурсы).

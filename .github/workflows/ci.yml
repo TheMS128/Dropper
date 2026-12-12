@@ -48,12 +48,14 @@ jobs:
     needs: test
     runs-on: windows-latest
     steps:
-      # The project is checked out on D:, the default Gradle home is on C:.
-      # The native-image plugin builds relative paths between them and fails
-      # with "'other' has different root", so keep Gradle's files on D: too.
-      - name: Gradle home on the workspace drive
+      # The project is checked out on D:, the system TEMP is on C:. The native-image
+      # Gradle plugin writes its argument file to TEMP and makes the project paths
+      # relative to it, which fails across drives ("'other' has different root").
+      - name: TEMP on the workspace drive
         shell: bash
-        run: echo "GRADLE_USER_HOME=$RUNNER_TEMP\\gradle-home" >> "$GITHUB_ENV"
+        run: |
+          echo "TEMP=$RUNNER_TEMP" >> "$GITHUB_ENV"
+          echo "TMP=$RUNNER_TEMP" >> "$GITHUB_ENV"
 
       - uses: actions/checkout@v7
 
@@ -63,6 +65,7 @@ jobs:
           java-version: '25'
           distribution: graalvm
           github-token: ${{ secrets.GITHUB_TOKEN }}
+          cache: gradle
 
       - name: Build dropper.exe
         shell: bash

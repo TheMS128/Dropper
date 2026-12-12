@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dropper: вход</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <h1>Dropper</h1>
+  <section class="card">
+    <h2>Вход по PIN</h2>
+    <p class="hint">Отсканируйте QR-код на экране ПК или введите PIN, который там показан.</p>
+    <form id="form" autocomplete="off">
+      <input id="pin" class="pin-input" type="tel" inputmode="numeric" maxlength="6" pattern="[0-9]*" placeholder="000000" autofocus>
+      <button class="btn" type="submit">Войти</button>
+    </form>
+    <p id="msg" class="msg"></p>
+  </section>
+</main>
+<script src="/login.js"></script>
+</body>
+</html>

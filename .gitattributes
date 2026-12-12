@@ -1,0 +1,10 @@
+# Normalize text to LF in the repository; check out with the platform's line endings
+* text=auto
+# Scripts that must keep their native line endings
+gradlew text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+# Binary files
+*.jar binary
+*.png binary
+*.ico binary

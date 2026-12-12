@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dropper на ПК</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="wide">
+  <h1>Dropper <span id="status" class="status">работает</span></h1>
+
+  <div class="grid">
+    <section class="card center">
+      <h2>Отсканируйте телефоном</h2>
+      <div id="qr" class="qr"></div>
+      <label class="hint">Сеть:
+        <select id="ip"></select>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>Без камеры</h2>
+      <p>Откройте на телефоне</p>
+      <p id="plain" class="mono big"></p>
+      <p>и введите PIN</p>
+      <p id="pin" class="pin"></p>
+      <p id="pinState" class="hint"></p>
+      <button id="newpin" class="btn btn-secondary" type="button">Новый PIN</button>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>На телефон</h2>
+    <label id="drop" class="drop" for="outPick">
+      Перетащите файлы в это окно<br><span class="hint">или нажмите, чтобы выбрать</span>
+    </label>
+    <input id="outPick" class="file-input" type="file" multiple>
+    <ul id="outUploads" class="list"></ul>
+    <p class="hint">Сейчас в outbox. Телефон увидит их после «Обновить список»:</p>
+    <ul id="outList" class="list"></ul>
+  </section>
+
+  <section class="card">
+    <h2>Получено</h2>
+    <div class="row">
+      <button id="openIn" class="btn" type="button">Открыть inbox</button>
+      <button id="openOut" class="btn btn-secondary" type="button">Открыть outbox</button>
+      <button id="stop" class="btn btn-danger" type="button">Остановить</button>
+    </div>
+    <ul id="received" class="list"></ul>
+    <p id="timer" class="hint"></p>
+  </section>
+</main>
+<script src="/host.js"></script>
+</body>
+</html>

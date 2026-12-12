@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dropper</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <h1>Dropper</h1>
+
+  <section class="card">
+    <h2>На компьютер</h2>
+    <label class="btn" for="pick">Выбрать файлы</label>
+    <input id="pick" class="file-input" type="file" multiple>
+    <ul id="uploads" class="list"></ul>
+  </section>
+
+  <section class="card">
+    <h2>С компьютера</h2>
+    <p class="hint">Файлы из папки outbox на ПК.</p>
+    <button id="refresh" class="btn btn-secondary" type="button">Обновить список</button>
+    <ul id="files" class="list"></ul>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

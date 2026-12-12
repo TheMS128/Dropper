@@ -1,0 +1,14 @@
+# Gradle
+build/
+.gradle/
+*.class
+
+# IDE
+.idea/
+*.iml
+out/
+.vscode/
+
+# OS
+Thumbs.db
+desktop.ini

@@ -48,19 +48,25 @@ jobs:
     needs: test
     runs-on: windows-latest
     steps:
+      # The project is checked out on D:, the default Gradle home is on C:.
+      # The native-image plugin builds relative paths between them and fails
+      # with "'other' has different root", so keep Gradle's files on D: too.
+      - name: Gradle home on the workspace drive
+        shell: bash
+        run: echo "GRADLE_USER_HOME=$RUNNER_TEMP\\gradle-home" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v7
 
-      # Sets GRAALVM_HOME; the runner already has MSVC (Visual Studio 2022)
+      # Sets GRAALVM_HOME; the runner already has MSVC (Visual Studio)
       - uses: graalvm/setup-graalvm@v1
         with:
           java-version: '25'
           distribution: graalvm
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          cache: gradle
 
       - name: Build dropper.exe
         shell: bash
-        run: ./gradlew nativeCompile --console=plain
+        run: ./gradlew nativeCompile --console=plain --stacktrace
 
       - name: Smoke test
         shell: bash

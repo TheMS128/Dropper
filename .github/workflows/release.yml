@@ -18,6 +18,12 @@ jobs:
   release:
     runs-on: windows-latest
     steps:
+      # Project on D:, default Gradle home on C: breaks the native-image plugin
+      # ("'other' has different root"): keep Gradle's files on D: too.
+      - name: Gradle home on the workspace drive
+        shell: bash
+        run: echo "GRADLE_USER_HOME=$RUNNER_TEMP\\gradle-home" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v7
 
       - name: Tag must match the version in build.gradle.kts
@@ -35,11 +41,10 @@ jobs:
           java-version: '25'
           distribution: graalvm
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          cache: gradle
 
       - name: Test and build dropper.exe
         shell: bash
-        run: ./gradlew test nativeCompile --console=plain
+        run: ./gradlew test nativeCompile --console=plain --stacktrace
 
       - name: Smoke test
         shell: bash

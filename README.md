@@ -65,6 +65,13 @@ Dropper не трогает.
    из «x64 Native Tools Command Prompt for VS 2022».
    Результат: `build\native\nativeCompile\dropper.exe`, один файл без JRE.
 
+   Если проект лежит не на том диске, где системная папка TEMP (например, на `D:`),
+   сборка упадёт с `'other' has different root`. Плагин native-image кладёт файл аргументов
+   в TEMP и не может связать пути на разных дисках. Перед сборкой перенесите TEMP на диск проекта:
+   ```powershell
+   $env:TEMP = "D:\tmp"; $env:TMP = "D:\tmp"
+   ```
+
 Конфигурация для native-image уже в проекте, в двух форматах:
 `reachability-metadata.json` для GraalVM 24+ и `resource-config.json` для GraalVM 21–23
 (папка `src/main/resources/META-INF/native-image/dropper/dropper/`, веб-ресурсы).
@@ -125,3 +132,31 @@ JS написан на ES5 (`var`, `XMLHttpRequest`, без `fetch` и стре�
 - `DropServerTest`: настоящий сервер на свободном порту. Вход, загрузка, обход каталога,
   перезапись, лимит, Mark-of-the-Web (только на Windows), скачивание, защита страницы ПК,
   поддельный `Host`, остановка.
+
+## CI и релизы (GitHub Actions)
+
+**Каждый пуш в любую ветку и каждый pull request** запускает `.github/workflows/ci.yml`:
+1. тесты на Linux и Windows;
+2. сборку `dropper.exe` через GraalVM на Windows и smoke-тест (`.github/scripts/smoke-test.sh`):
+   запуск, проверка, что страницы отдаются, остановка;
+3. готовый `dropper.exe` сохраняется как артефакт прогона на 14 дней (вкладка Actions → прогон → Artifacts).
+
+**Тег `v*`** запускает `.github/workflows/release.yml`: те же тесты и сборка, затем релиз на GitHub
+с `dropper.exe` и его SHA-256. Текст релиза берётся из `.github/release-notes.md`.
+
+Как выпустить версию:
+1. В ветке поднимите `version` в `build.gradle.kts`, например до `1.1.0`, и слейте ветку в `main`.
+2. На `main` поставьте и отправьте тег:
+   ```powershell
+   git tag -a v1.1.0 -m "Dropper 1.1.0"
+   ```
+   ```powershell
+   git push origin v1.1.0
+   ```
+3. Через несколько минут релиз появится в Releases.
+
+Тег должен совпадать с версией в `build.gradle.kts`, иначе сборка остановится с ошибкой.
+Тег с дефисом (`v1.1.0-beta`) публикуется как pre-release.
+
+Ветки: каждая фича и исправление делаются в своей ветке (`feature/...`, `fix/...`) и попадают
+в `main` через pull request, после того как CI прошёл.

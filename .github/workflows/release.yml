@@ -1,0 +1,70 @@
+name: Release
+
+# Push a tag like v1.2.3 (or v1.2.3-beta for a pre-release):
+# tests, native build, smoke test, then a GitHub release with dropper.exe and its SHA-256.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+env:
+  # The repository uses SHA-256 object ids: the empty repo that actions/checkout
+  # creates with git init must use the same format, or the fetch fails.
+  GIT_DEFAULT_HASH: sha256
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      # Project on D:, system TEMP on C: breaks the native-image plugin's argument
+      # file ("'other' has different root"): move TEMP to the workspace drive.
+      - name: TEMP on the workspace drive
+        shell: bash
+        run: |
+          echo "TEMP=$RUNNER_TEMP" >> "$GITHUB_ENV"
+          echo "TMP=$RUNNER_TEMP" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v7
+
+      - name: Tag must match the version in build.gradle.kts
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          version=$(sed -n 's/^version = "\(.*\)"$/\1/p' build.gradle.kts)
+          if [ "${tag%%-*}" != "$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version = \"$version\" in build.gradle.kts"
+            exit 1
+          fi
+
+      - uses: graalvm/setup-graalvm@v1
+        with:
+          java-version: '25'
+          distribution: graalvm
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          cache: gradle
+
+      - name: Test and build dropper.exe
+        shell: bash
+        run: ./gradlew test nativeCompile --console=plain --stacktrace
+
+      - name: Smoke test
+        shell: bash
+        run: .github/scripts/smoke-test.sh build/native/nativeCompile/dropper.exe
+
+      - name: Publish the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          exe=build/native/nativeCompile/dropper.exe
+          hash=$(sha256sum "$exe" | cut -d' ' -f1 | tr 'a-f' 'A-F')
+          sed -e "s/{{VERSION}}/${GITHUB_REF_NAME#v}/g" -e "s/{{SHA256}}/$hash/g" \
+            .github/release-notes.md > "$RUNNER_TEMP/notes.md"
+          extra=()
+          if [[ "$GITHUB_REF_NAME" == *-* ]]; then extra+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" "$exe#dropper.exe (Windows x64)" \
+            --title "Dropper ${GITHUB_REF_NAME#v}" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --verify-tag "${extra[@]}"
